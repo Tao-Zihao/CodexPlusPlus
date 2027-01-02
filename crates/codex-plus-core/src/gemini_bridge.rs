@@ -112,10 +112,11 @@ pub fn normalize_gemini_base_url(base_url: &str) -> String {
         return exact.trim_end_matches('/').to_string();
     }
     let mut base = trimmed.trim_end_matches('/').to_string();
-    if let Some(idx) = base.find("/models/") {
+    let lower = base.to_ascii_lowercase();
+    if let Some(idx) = lower.find("/models/") {
         base.truncate(idx);
-    } else if let Some(stripped) = base.strip_suffix("/models") {
-        base = stripped.to_string();
+    } else if lower.ends_with("/models") {
+        base.truncate(base.len() - "/models".len());
     }
     let base = base.trim_end_matches('/');
     if base.is_empty() {
@@ -141,7 +142,12 @@ pub fn gemini_generate_url(base_url: &str, model: &str, is_stream: bool) -> Stri
         return exact.to_string();
     }
     let base = normalize_gemini_base_url(trimmed);
-    let model = model.trim().trim_start_matches("models/");
+    let model = model.trim();
+    let model = model
+        .get(..7)
+        .filter(|prefix| prefix.eq_ignore_ascii_case("models/"))
+        .map(|_| &model[7..])
+        .unwrap_or(model);
     let action = if is_stream {
         "streamGenerateContent?alt=sse"
     } else {
@@ -1645,6 +1651,14 @@ mod tests {
         );
         assert_eq!(
             gemini_models_url("https://relay.example.com/google/v1beta/models/gemini-2.5-pro:generateContent"),
+            "https://relay.example.com/google/v1beta/models?pageSize=1000"
+        );
+        assert_eq!(
+            gemini_generate_url("https://relay.example.com/google/v1beta/Models/gemini-2.5-pro:GenerateContent", "Models/gemini-2.5-flash", false),
+            "https://relay.example.com/google/v1beta/models/gemini-2.5-flash:generateContent"
+        );
+        assert_eq!(
+            gemini_models_url("https://relay.example.com/google/v1beta/Models"),
             "https://relay.example.com/google/v1beta/models?pageSize=1000"
         );
     }
