@@ -420,6 +420,8 @@ mod tests {
         assert_eq!(site_root("https://example.com/v1/"), "https://example.com");
         assert_eq!(site_root("https://example.com"), "https://example.com");
         assert_eq!(site_root("https://example.com/openai/v1"), "https://example.com/openai");
+        assert_eq!(site_root("https://example.com/V1/"), "https://example.com");
+        assert_eq!(site_root("https://example.com/openai/V1beta"), "https://example.com/openai");
     }
 
     #[tokio::test]

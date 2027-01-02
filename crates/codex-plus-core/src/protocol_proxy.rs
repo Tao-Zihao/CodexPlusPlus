@@ -13243,10 +13243,9 @@ pub fn models_url(base_url: &str) -> String {
 
 pub(crate) fn has_version_suffix(base_url: &str) -> bool {
     let segment = base_url.rsplit('/').next().unwrap_or(base_url);
-    let Some(rest) = segment.strip_prefix('v') else {
-        return false;
-    };
-    rest.chars().next().is_some_and(|ch| ch.is_ascii_digit())
+    let mut chars = segment.chars();
+    matches!(chars.next(), Some('v' | 'V'))
+        && chars.next().is_some_and(|ch| ch.is_ascii_digit())
 }
 
 pub fn chat_sse_to_responses_sse(input: &str) -> String {

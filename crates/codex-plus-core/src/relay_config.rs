@@ -2181,7 +2181,7 @@ pub async fn test_relay_profile(
         .any(|suffix| base_url.trim_end_matches('#').to_ascii_lowercase().ends_with(suffix));
     if http_status == 404
         && profile.protocol != RelayProtocol::Gemini
-        && !base_url.ends_with("/v1")
+        && !base_url.to_ascii_lowercase().ends_with("/v1")
         && !base_url.ends_with('#')
         && !complete_endpoint
     {
