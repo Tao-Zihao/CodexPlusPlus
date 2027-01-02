@@ -5512,6 +5512,10 @@ fn chat_completions_url_normalizes_common_base_urls() {
         "https://api.example.test/v1beta/chat/completions"
     );
     assert_eq!(
+        chat_completions_url("https://api.example.test/V1"),
+        "https://api.example.test/V1/chat/completions"
+    );
+    assert_eq!(
         chat_completions_url("https://api.example.test/openai#"),
         "https://api.example.test/openai/chat/completions"
     );

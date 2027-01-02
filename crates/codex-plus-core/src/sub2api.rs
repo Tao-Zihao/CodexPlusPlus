@@ -280,6 +280,10 @@ mod tests {
             "https://example.com/v1/sub2api/billing"
         );
         assert_eq!(
+            sub2api_billing_endpoint("https://example.com/V1"),
+            "https://example.com/V1/sub2api/billing"
+        );
+        assert_eq!(
             sub2api_billing_endpoint("https://example.com/v1/sub2api/billing"),
             "https://example.com/v1/sub2api/billing"
         );
@@ -329,6 +333,10 @@ mod tests {
         assert_eq!(
             sub2api_usage_endpoint("https://example.com/v1"),
             "https://example.com/v1/usage"
+        );
+        assert_eq!(
+            sub2api_usage_endpoint("https://example.com/V1"),
+            "https://example.com/V1/usage"
         );
     }
 
