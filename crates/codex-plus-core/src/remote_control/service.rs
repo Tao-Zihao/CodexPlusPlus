@@ -298,6 +298,16 @@ impl RemoteService {
         Ok(sidecar)
     }
 
+    /// 登录身份变化后回收旧的 app-server 侧车。
+    ///
+    /// 侧车进程会在启动时读取 Codex 登录状态并持续复用它。只改写 auth.json
+    /// 不会让已经运行的进程重新加载认证，因此下一次后台会话必须从新进程开始。
+    pub(crate) async fn refresh_after_auth_change(&self) {
+        if let Some(sidecar) = self.sidecar.lock().await.take() {
+            sidecar.shutdown();
+        }
+    }
+
     /// 已有的后台会话（不新建）。
     async fn headless_session(&self, thread_id: &str) -> Option<Arc<HeadlessSession>> {
         let hub = self.sidecar.lock().await.as_ref()?.headless.get()?.clone();

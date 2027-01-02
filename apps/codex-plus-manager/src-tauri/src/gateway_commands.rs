@@ -1166,6 +1166,9 @@ pub fn set_codex_login_identity(
         if apply::sync_codex_identity_after_selection(&context()).is_err() {
             anyhow::bail!("登录选择已保存，但连接身份同步失败，请重新应用；尚未重启 Codex");
         }
+        // 微信加加复用的远程控制侧车会缓存启动时的认证状态。账号切换后回收旧进程，
+        // 下一条微信消息会按原有聊天记录重建临时会话并使用新账号。
+        codex_plus_core::remote_control::refresh_after_auth_change();
         // 兼容服务随下次启动 Codex 起来。上面已经还原过文件，这里不会遇到「等 Codex 退出再迁移」。
         if local {
             codex_plus_core::chatgpt_compat_apply::reconcile(&home, true, false)?;

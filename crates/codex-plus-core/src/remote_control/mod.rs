@@ -418,6 +418,28 @@ pub fn hosted_service() -> Option<(Arc<service::RemoteService>, tokio::runtime::
     Some((hosted.service.upgrade()?, hosted.runtime.clone()))
 }
 
+/// 登录身份切换后让远程控制回收旧的认证侧车。
+///
+/// 管理器的登录命令是同步命令，而远程控制服务运行在自己的 Tokio 运行时里，
+/// 所以这里把很短的回收操作投递到该运行时并等待完成。超时只影响刷新诊断，
+/// 不阻止已经成功写入的登录身份。
+pub fn refresh_after_auth_change() {
+    let Some((service, runtime)) = hosted_service() else {
+        return;
+    };
+    let (done_tx, done_rx) = std::sync::mpsc::channel();
+    runtime.spawn(async move {
+        service.refresh_after_auth_change().await;
+        let _ = done_tx.send(());
+    });
+    if done_rx.recv_timeout(Duration::from_secs(5)).is_err() {
+        let _ = crate::diagnostic_log::append_diagnostic_log(
+            "remote_control.auth_refresh_timeout",
+            json!({}),
+        );
+    }
+}
+
 fn last_error_slot() -> &'static Mutex<Option<String>> {
     static SLOT: OnceLock<Mutex<Option<String>>> = OnceLock::new();
     SLOT.get_or_init(|| Mutex::new(None))
